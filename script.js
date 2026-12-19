@@ -932,6 +932,30 @@
     ctx.globalAlpha = 1;
   }
 
+  function drawProgressBar(th) {
+    const x0 = 24, y0 = 76, w = 330, h = 10;
+    const pct = clamp(G.dist / G.cfg.length, 0, 1);
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,12,8,0.78)'; rr(x0 - 8, y0 - 18, w + 16, 38, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(224,165,38,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#d9c392'; ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('SCROLL PROGRESS', x0, y0 - 5);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#f6e7c3';
+    ctx.fillText(Math.round(pct * 100) + '%', x0 + w, y0 - 5);
+    ctx.fillStyle = 'rgba(243,227,192,0.18)'; rr(x0, y0, w, h, 5); ctx.fill();
+    if (pct > 0) {
+      ctx.fillStyle = G.sync === 'in' ? '#4fd68a' : '#e0a526';
+      rr(x0, y0, Math.max(8, w * pct), h, 5); ctx.fill();
+    }
+    // Gate markers
+    ctx.fillStyle = 'rgba(243,227,192,0.55)';
+    for (let i = 1; i < G.lvl.segs.length; i++) {
+      const gx = x0 + clamp(G.lvl.segs[i].x / G.cfg.length, 0, 1) * w;
+      if (gx < x0 + w - 2) ctx.fillRect(gx - 1, y0 - 1, 2, h + 2);
+    }
+    ctx.restore();
+  }
+
   function drawDial() {
     const cx = 480, cy = 100, r = 66, p = G.pressure / 100, danger = p > 0.85;
     ctx.save(); ctx.translate(cx + (danger ? Math.sin(G.anim * 60) * 1.5 : 0), cy);
@@ -1041,7 +1065,7 @@
       drawFx();
     }
     ctx.restore();
-    if (!menu) { drawDial(); drawRail(); drawOverlays(th); }
+    if (!menu) { drawProgressBar(th); drawDial(); drawRail(); drawOverlays(th); }
   }
 
   /* ---------- Main loop (exactly one rAF chain for the page's lifetime) ---------- */
