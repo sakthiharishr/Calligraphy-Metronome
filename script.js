@@ -1121,6 +1121,16 @@
     ctx.fillText('◀ ▶ / A D slide weight   ·   ▲ ▼ / W S lane   ·   Shift fine   ·   Esc pause   ·   R retry', W / 2, 529);
   }
 
+  function drawPressureVignette() {
+    if (G.pressure < 75 || G.state !== 'playing') return;
+    const t = clamp((G.pressure - 75) / 25, 0, 1);
+    const pulse = (G.pressure >= 85 && !REDUCED_MOTION) ? (0.75 + 0.25 * Math.sin(G.anim * 8)) : 1;
+    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
+    g.addColorStop(0, 'rgba(229,68,44,0)');
+    g.addColorStop(1, 'rgba(229,68,44,' + (0.34 * t * pulse).toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
   function drawOverlays(th) {
     const cfg = G.cfg, segs = G.lvl.segs;
     if (G.state === 'playing') {
@@ -1168,7 +1178,7 @@
       drawFx();
     }
     ctx.restore();
-    if (!menu) { drawProgressBar(th); drawStreakBadge(); drawDial(); drawRail(); drawOverlays(th); }
+    if (!menu) { drawPressureVignette(); drawProgressBar(th); drawStreakBadge(); drawDial(); drawRail(); drawOverlays(th); }
   }
 
   /* ---------- Main loop (exactly one rAF chain for the page's lifetime) ---------- */
