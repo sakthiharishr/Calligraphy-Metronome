@@ -888,12 +888,20 @@
     ctx.fillStyle = '#120e0c';
     ctx.beginPath(); ctx.arc(sx + 38, y - 14, 4, 0, 7); ctx.arc(sx - 36, y + 16, 3, 0, 7); ctx.arc(sx + 12, y + 34, 3.5, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;
-    if (b.mover && !b.hit) {                       // warning ring on the lane it will jump to
+    if (b.mover && !b.hit) {                       // warning ring + direction cue on the lane it will jump to
       const frac = (G.clock / b.period) % 1;
-      if (frac > 0.7) {
-        const ny = laneY((b.lane + 1) % G.cfg.lanes);
-        ctx.globalAlpha = (frac - 0.7) / 0.3; ctx.strokeStyle = '#d4533b'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
-        ctx.beginPath(); ctx.arc(sx, ny, 32, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      if (frac > 0.65) {
+        const nextLane = (b.lane + 1) % G.cfg.lanes;
+        const ny = laneY(nextLane), alpha = (frac - 0.65) / 0.35;
+        ctx.globalAlpha = alpha * 0.65; ctx.strokeStyle = '#d4533b'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(sx, ny); ctx.stroke();
+        ctx.globalAlpha = alpha; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.arc(sx, ny, 30, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        const dir = ny > y ? 1 : -1;
+        ctx.fillStyle = '#d4533b'; ctx.beginPath();
+        ctx.moveTo(sx, ny + dir * 10); ctx.lineTo(sx - 6, ny - dir * 2); ctx.lineTo(sx + 6, ny - dir * 2);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
       }
     }
   }
