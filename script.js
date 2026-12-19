@@ -688,10 +688,11 @@
       if (b.hit || G.inv > 0) continue;
       if (Math.abs(b.x - G.dist) < 44 && Math.abs(b.laneF - G.laneF) < 0.6) hitBlot(b);
     }
-    // Collectibles
+    // Collectibles (swept tolerance prevents tunneling at high rig speeds)
+    const itemReach = Math.max(34, G.speed * dt * 0.6);
     for (const it of lvl.items) {
       if (it.got) continue;
-      if (Math.abs(it.x - G.dist) < 34 && Math.abs(it.lane - G.laneF) < 0.55) {
+      if (Math.abs(it.x - G.dist) < itemReach && Math.abs(it.lane - G.laneF) < 0.55) {
         it.got = true;
         const y = laneY(it.lane);
         if (it.type === 'seal') { G.score += 250; G.pressure = clamp(G.pressure - 15, 0, 100); floatText(RIG_X, y - 40, '+250 SEAL  -15%', '#f0c04a'); spawn(RIG_X, y, 18, '#f0c04a', 200, 0.7, 100); sfx('seal'); }
@@ -700,7 +701,7 @@
     }
 
     // Win / lose
-    if (G.dist >= cfg.length) { G.dist = cfg.length; completeLevel(); return; }
+    if (G.dist >= cfg.length) { G.dist = cfg.length; G.timeLeft = Math.max(0, G.timeLeft); completeLevel(); return; }
     if (G.pressure >= 100) { gameOver('The pressure gauge hit the redline!'); return; }
     if (G.timeLeft <= 0) { G.timeLeft = 0; gameOver('Time ran out before you reached the finish gate.'); }
   }
