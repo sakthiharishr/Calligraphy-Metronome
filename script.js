@@ -19,6 +19,10 @@
   const RX0 = 200, RX1 = 760;                // tempo rail extents
   const BPM_MIN = 40, BPM_MAX = 200;
   const LANE_COLORS = ['#e0a526', '#2aa198', '#d4533b', '#8a6ae0'];
+  const BLOB_N = 12;
+  const BLOB_COS = Array.from({ length: BLOB_N }, (_, j) => Math.cos(j / BLOB_N * Math.PI * 2));
+  const BLOB_SIN = Array.from({ length: BLOB_N }, (_, j) => Math.sin(j / BLOB_N * Math.PI * 2));
+  const blotX = new Float64Array(BLOB_N), blotY = new Float64Array(BLOB_N);
 
   const THEMES = [
     { bgA: '#f6e7c3', bgB: '#e3c98f', mount: '80,60,40',  lane1: 'rgba(120,80,30,0.10)', lane2: 'rgba(120,80,30,0.03)', line: 'rgba(60,40,20,0.45)',  text: '#2b2118', accent: '#b3402a', gold: '#c8901a', sun: 'rgba(179,64,42,0.50)',  fiber: 'rgba(90,60,30,0.10)' },
@@ -854,10 +858,17 @@
   function drawBlot(b, th) {
     const sx = RIG_X + (b.x - G.dist); if (sx < -60 || sx > W + 60) return;
     const y = TRACK_TOP + laneH() * (b.laneF + 0.5), k = 1 + 0.05 * Math.sin(G.anim * 3 + b.x);
-    const p = b.pts.map((r, j) => { const a = j / 12 * Math.PI * 2; return { x: sx + Math.cos(a) * r * 1.15 * k, y: y + Math.sin(a) * r * 0.9 * k }; });
+    for (let j = 0; j < BLOB_N; j++) {
+      const r = b.pts[j] * k;
+      blotX[j] = sx + BLOB_COS[j] * r * 1.15;
+      blotY[j] = y + BLOB_SIN[j] * r * 0.9;
+    }
     ctx.globalAlpha = b.hit ? 0.3 : 1;
-    ctx.beginPath(); ctx.moveTo((p[0].x + p[11].x) / 2, (p[0].y + p[11].y) / 2);
-    for (let j = 0; j < 12; j++) { const q = p[(j + 1) % 12]; ctx.quadraticCurveTo(p[j].x, p[j].y, (p[j].x + q.x) / 2, (p[j].y + q.y) / 2); }
+    ctx.beginPath(); ctx.moveTo((blotX[0] + blotX[BLOB_N - 1]) / 2, (blotY[0] + blotY[BLOB_N - 1]) / 2);
+    for (let j = 0; j < BLOB_N; j++) {
+      const n = (j + 1) % BLOB_N;
+      ctx.quadraticCurveTo(blotX[j], blotY[j], (blotX[j] + blotX[n]) / 2, (blotY[j] + blotY[n]) / 2);
+    }
     ctx.closePath(); ctx.fillStyle = '#120e0c'; ctx.fill();
     ctx.lineWidth = b.mover ? 2.5 : 1.5; ctx.strokeStyle = b.mover ? '#d4533b' : th.gold; ctx.stroke();
     ctx.fillStyle = '#120e0c';
