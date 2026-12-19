@@ -368,11 +368,18 @@
       'Keep the gauge cool with ink drops and a steady beat.'], tip: 'Stay calm: lane first, then the weight.' }
   ];
   function showBrief(i) {
-    const c = LEVELS[i], b = BRIEF[i];
+    const c = LEVELS[i], b = BRIEF[i], st = prog.stars[i] || 0;
     $('brTitle').textContent = 'Chapter ' + (i + 1) + ': ' + META[i].name;
     $('brKind').textContent = b.kind;
-    $('brChips').innerHTML = [c.lanes + ' lanes', c.time + ' seconds', c.split ? 'Different tempo per lane' : 'One shared tempo', c.moverChance ? 'Lane-hopping blots' : 'Standing blots']
-      .map(t => '<span>' + t + '</span>').join('');
+    const chips = [
+      c.lanes + ' lanes',
+      c.time + ' seconds',
+      '±' + c.tol + ' BPM band',
+      c.split ? 'Different tempo per lane' : 'One shared tempo',
+      c.moverChance ? 'Lane-hopping blots' : 'Standing blots'
+    ];
+    if (prog.best[i]) chips.push('Best ' + prog.best[i] + ' ' + '★'.repeat(st));
+    $('brChips').innerHTML = chips.map(t => '<span>' + t + '</span>').join('');
     $('brRules').innerHTML = b.rules.map(t => '<li>' + t + '</li>').join('');
     $('brTip').textContent = 'Tip: ' + b.tip + ' A 3-2-1 countdown follows, so set your weight before the rig starts.';
     G.level = i; G.cfg = c; setState('brief'); showScreen('screen-brief');
