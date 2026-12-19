@@ -16,6 +16,7 @@ body {
   color: var(--paper);
   font-family: "Zen Maru Gothic", "Segoe UI", system-ui, sans-serif;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   -webkit-tap-highlight-color: transparent;
 }
 @media (pointer: coarse) { :root { --reserve: 92px; } }
@@ -170,8 +171,9 @@ body[data-state="menu"] #touch, body[data-state="victory"] #touch { visibility: 
 .tbtn {
   flex: 1; height: 72px; font-size: 28px; border-radius: 16px; touch-action: none;
   border: 2px solid #6b4426; background: rgba(243, 227, 192, .12); color: var(--paper);
+  transition: background-color .08s, transform .08s;
 }
-.tbtn.on { background: rgba(224, 165, 38, .45); }
+.tbtn.on, .tbtn:active { background: rgba(224, 165, 38, .45); transform: scale(.97); }
 
 @media (max-width: 640px) {
   .cols { grid-template-columns: 1fr; }
@@ -216,7 +218,10 @@ body[data-state="story"] #hud, body[data-state="story"] #touch { display: none; 
 .help h2 { font-size: 22px; margin: 0 0 6px; color: var(--gold); }
 .help p, .help li { color: #d9c392; margin: 0 0 6px; }
 .help ul { margin: 0; padding-left: 1.1em; }
-@media (max-width: 640px) { .chaps { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) {
+  .chaps { grid-template-columns: repeat(3, 1fr); }
+  #bar .btn2 { flex: 1 1 auto; font-size: 13px; padding: 0 12px; min-height: 40px; }
+}
 
 /* ===== Level briefing ===== */
 body[data-state="brief"] #hud, body[data-state="brief"] #touch { display: none; }
