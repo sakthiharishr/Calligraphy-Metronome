@@ -200,6 +200,7 @@
       case 'hit':   tone(160, 0.35, 'sawtooth', 0.1, 60); break;
       case 'shift': tone(500, 0.2, 'triangle', 0.06, 300); break;
       case 'go':    tone(700, 0.3, 'square', 0.05, 1100); break;
+      case 'cd':    tone(520, 0.08, 'triangle', 0.05); break;
       case 'lose':  tone(300, 0.7, 'sawtooth', 0.08, 70); break;
       case 'win':   [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.08), i * 140)); break;
     }
@@ -798,7 +799,9 @@
     }
 
     if (G.cd > 0) {                                // 3-2-1 countdown (tweak tempo and lane freely)
+      const prevCeil = Math.ceil(G.cd);
       G.cd -= dt;
+      if (G.cd > 0 && Math.ceil(G.cd) < prevCeil) sfx('cd');
       G.laneF += (G.lane - G.laneF) * Math.min(1, dt * 14);
       computeSync();
       if (G.cd <= 0) { G.cd = 0; G.goFlash = 0.8; sfx('go'); }
