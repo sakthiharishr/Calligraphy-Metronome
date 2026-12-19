@@ -165,7 +165,7 @@
     cd: 0, goFlash: 0, stun: 0, inv: 0, shake: 0, shiftFlash: 0,
     segIdx: 0, phase: 0, lastSign: 1, anim: 0,
     drops: 0, hits: 0, lcTimer: 0,
-    sync: 'off', err: 0, target: 0,
+    sync: 'off', perfect: false, err: 0, target: 0,
     syncTime: 0, bestSyncTime: 0, mult: 1,
     parts: [], texts: [],
     best: 0
@@ -658,6 +658,7 @@
     G.target = seg.t[G.lane];
     G.err = Math.abs(G.bpm - G.target);
     G.sync = G.err <= tol ? 'in' : (G.err <= tol * 2 ? 'close' : 'off');
+    G.perfect = G.err <= tol * 0.4;
     return G.err <= tol ? 1 : Math.max(0, 1 - (G.err - tol) / (tol * 4));
   }
 
@@ -687,7 +688,7 @@
       G.syncTime += dt;
       if (G.syncTime > G.bestSyncTime) G.bestSyncTime = G.syncTime;
       G.mult = 1 + Math.min(3, Math.floor(G.syncTime / 4)) * 0.5;
-      G.pressure -= (cfg.cool || 10) * dt;
+      G.pressure -= (cfg.cool || 10) * (G.perfect ? 1.25 : 1) * dt;
       G.score += 40 * (G.level + 1) * G.mult * dt;
     } else if (G.sync === 'off') {
       G.syncTime = 0; G.mult = 1;
@@ -740,7 +741,10 @@
     // Pendulum animation + metronome tick on each centre crossing
     G.phase += dt * Math.PI * G.bpm / 60;
     const s = Math.sin(G.phase) >= 0 ? 1 : -1;
-    if (s !== G.lastSign) { G.lastSign = s; sfx('tick'); }
+    if (s !== G.lastSign) {
+      G.lastSign = s; sfx('tick');
+      if (G.cd <= 0 && G.perfect) spawn(RIG_X, laneY(G.laneF), 4, '#ffd36a', 90, 0.45, 20);
+    }
 
     if (G.cd > 0) {                                // 3-2-1 countdown (tweak tempo and lane freely)
       G.cd -= dt;
@@ -1031,12 +1035,12 @@
       ctx.strokeStyle = LANE_COLORS[G.lane]; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(bpmToX(nx.t[G.lane]), 488, 14, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     }
     // Handle
-    const hx = bpmToX(G.bpm), col = G.sync === 'in' ? '#4fd68a' : (G.sync === 'close' ? '#f2c14e' : '#e5442c');
+    const hx = bpmToX(G.bpm), col = G.perfect ? '#ffd36a' : (G.sync === 'in' ? '#4fd68a' : (G.sync === 'close' ? '#f2c14e' : '#e5442c'));
     ctx.fillStyle = col; ctx.strokeStyle = '#17110d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, 488, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#17110d'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.round(G.bpm), hx, 492);
     // Status (left) and target (right)
     ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.font = 'bold 20px system-ui, sans-serif';
-    ctx.fillText(G.sync === 'in' ? 'IN SYNC' : (G.sync === 'close' ? 'CLOSE' : 'OFF BEAT'), 26, 478);
+    ctx.fillText(G.perfect ? 'PERFECT' : (G.sync === 'in' ? 'IN SYNC' : (G.sync === 'close' ? 'CLOSE' : 'OFF BEAT')), 26, 478);
     ctx.fillStyle = '#d9c392'; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('off by ' + Math.round(G.err) + ' BPM', 26, 497);
     ctx.fillText('Lane ' + (G.lane + 1) + ' of ' + n, 26, 515);
     ctx.textAlign = 'right'; ctx.fillStyle = '#d9c392'; ctx.font = '11px system-ui, sans-serif'; ctx.fillText('TARGET', W - 26, 470);
