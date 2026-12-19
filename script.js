@@ -168,7 +168,7 @@
     timeLeft: 0, clock: 0, lane: 0, laneF: 0,
     cd: 0, goFlash: 0, stun: 0, inv: 0, shake: 0, shiftFlash: 0, beatPulse: 0,
     segIdx: 0, phase: 0, lastSign: 1, anim: 0,
-    drops: 0, hits: 0, lcTimer: 0,
+    drops: 0, hits: 0,
     sync: 'off', perfect: false, err: 0, target: 0,
     syncTime: 0, bestSyncTime: 0, mult: 1,
     parts: [], texts: [], trail: [],
