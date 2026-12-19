@@ -131,6 +131,7 @@
   canvas.width = W; canvas.height = H;
   const $ = id => document.getElementById(id);
   const hudLevel = $('hudLevel'), hudScore = $('hudScore'), hudTime = $('hudTime');
+  const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- Helpers ---------- */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -998,7 +999,7 @@
 
   function drawDial() {
     const cx = 480, cy = 100, r = 66, p = G.pressure / 100, danger = p > 0.85;
-    ctx.save(); ctx.translate(cx + (danger ? Math.sin(G.anim * 60) * 1.5 : 0), cy);
+    ctx.save(); ctx.translate(cx + (!REDUCED_MOTION && danger ? Math.sin(G.anim * 60) * 1.5 : 0), cy);
     ctx.fillStyle = 'rgba(20,12,8,0.82)'; ctx.beginPath(); ctx.arc(0, 0, r + 12, Math.PI, Math.PI * 2); ctx.lineTo(r + 12, 18); ctx.lineTo(-r - 12, 18); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = danger && Math.floor(G.anim * 6) % 2 ? '#ff5a40' : 'rgba(224,165,38,0.7)'; ctx.lineWidth = 3; ctx.stroke();
     ctx.lineWidth = 11; ctx.lineCap = 'butt';
@@ -1066,7 +1067,7 @@
       const nx = segs[G.segIdx + 1];
       if (nx && G.cd <= 0) {
         const tt = (nx.x - G.dist) / Math.max(150, G.speed);
-        if (tt < 2.5 && Math.floor(G.anim * 4) % 2 === 0) pill('Tempo shift in ' + tt.toFixed(1) + 's → ' + nx.t[G.lane], W - 16, 140, { align: 'right', color: '#ffd37a' });
+        if (tt < 2.5 && (REDUCED_MOTION || Math.floor(G.anim * 4) % 2 === 0)) pill('Tempo shift in ' + tt.toFixed(1) + 's → ' + nx.t[G.lane], W - 16, 140, { align: 'right', color: '#ffd37a' });
       }
       if (G.shiftFlash > 0) {
         ctx.globalAlpha = clamp(G.shiftFlash * 1.5, 0, 1); ctx.font = 'bold 30px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -1095,7 +1096,7 @@
     const menu = G.state === 'menu' || G.state === 'brief', idx = G.state === 'menu' ? 0 : G.level, th = THEMES[idx];
     ctx.textBaseline = 'alphabetic';
     ctx.save();
-    if (G.shake > 0 && !menu) ctx.translate((Math.random() - 0.5) * 10 * G.shake, (Math.random() - 0.5) * 10 * G.shake);
+    if (G.shake > 0 && !menu && !REDUCED_MOTION) ctx.translate((Math.random() - 0.5) * 10 * G.shake, (Math.random() - 0.5) * 10 * G.shake);
     drawBackground(th, idx, menu ? G.anim * 60 : G.dist);
     if (!menu) {
       drawTrack(th);
