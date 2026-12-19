@@ -330,6 +330,12 @@
     } else {
       $('lcTitle').textContent = 'Chapter ' + (G.level + 1) + ' Complete!';
       $('lcStars').innerHTML = stars.map(on => '<i class="' + (on ? 'on' : '') + '">★</i>').join('');
+      const goals = [
+        { ok: stars[0], t: 'Cleared' },
+        { ok: stars[1], t: '≤' + L.hits + ' blot' + (L.hits === 1 ? '' : 's') },
+        { ok: stars[2], t: '≥' + L.secs + 's left' }
+      ];
+      $('lcGoals').innerHTML = goals.map(g => '<span class="' + (g.ok ? 'ok' : 'no') + '">' + (g.ok ? '✓ ' : '✕ ') + g.t + '</span>').join(' &nbsp;·&nbsp; ');
       $('lcDrops').textContent = G.drops; $('lcHits').textContent = G.hits;
       $('lcTime').textContent = '+' + timeBonus; $('lcClean').textContent = clean ? '+300' : '—';
       $('lcScore').textContent = Math.floor(G.score);
