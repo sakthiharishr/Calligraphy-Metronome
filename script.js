@@ -307,7 +307,11 @@
     showScreen('screen-start');
   }
   function togglePause() {
-    if (G.state === 'playing') { setState('paused'); keys.clear(); touch.left = touch.right = false; showScreen('screen-pause'); }
+    if (G.state === 'playing') {
+      const pct = Math.round(clamp(G.dist / G.cfg.length, 0, 1) * 100);
+      $('pauseInfo').textContent = 'Chapter ' + (G.level + 1) + ' (' + pct + '% complete) · Pressure ' + Math.round(G.pressure) + '% · Score ' + Math.floor(G.score);
+      setState('paused'); keys.clear(); touch.left = touch.right = false; showScreen('screen-pause');
+    }
     else if (G.state === 'paused') { setState('playing'); showScreen(null); }
   }
   function toggleMute() {
