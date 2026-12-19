@@ -122,7 +122,10 @@
     T: ['Tick… that gauge was not meant to do that.', 'Tock! Reset the weight and try again!']
   };
   let prog = { stars: [], best: [] }, story = null;
-  try { const p = JSON.parse(localStorage.getItem('cm_prog') || 'null'); if (p && p.stars) prog = p; } catch (e) { /* ignore */ }
+  try {
+    const p = JSON.parse(localStorage.getItem('cm_prog') || 'null');
+    if (p && Array.isArray(p.stars)) prog = { stars: p.stars, best: Array.isArray(p.best) ? p.best : [] };
+  } catch (e) { /* ignore */ }
   const unlocked = i => i === 0 || (prog.stars[i - 1] || 0) > 0;
 
   /* ---------- DOM ---------- */
@@ -603,7 +606,7 @@
       return;
     }
     if (G.state === 'story') {
-      if (c === 'Space' || (c === 'Enter' && !btnFocused)) storyNext(); else if (c === 'KeyS') skipStory(); else if (c === 'KeyL') toMenu();
+      if (c === 'Space' || c === 'ArrowRight' || (c === 'Enter' && !btnFocused)) storyNext(); else if (c === 'KeyS') skipStory(); else if (c === 'KeyL') toMenu();
       return;
     }
     if (c === 'ArrowUp' || c === 'KeyW') changeLane(-1);
