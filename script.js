@@ -642,6 +642,13 @@
   });
   canvas.addEventListener('pointermove', e => { if (dragRail && G.state === 'playing') setBpmFromX(canvasPos(e).x); });
   ['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { dragRail = false; }));
+  canvas.addEventListener('wheel', e => {
+    if (G.state !== 'playing') return;
+    e.preventDefault();
+    const dir = e.deltaY < 0 || e.deltaX > 0 ? 1 : -1;
+    const step = e.shiftKey ? 1 : 4;
+    G.bpm = clamp(G.bpm + dir * step, BPM_MIN, BPM_MAX);
+  }, { passive: false });
 
   // On-screen touch buttons
   document.querySelectorAll('.tbtn').forEach(b => {
