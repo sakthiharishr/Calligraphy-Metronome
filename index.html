@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calligraphy Metronome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <header class="top">
+  <h1>Calligraphy Metronome</h1>
+  <p>Slide the weight. Match the cadence. Write the Lantern Scroll.</p>
+</header>
+<main id="app">
+  <div id="frame">
+    <div id="stage">
+      <canvas id="game" aria-label="Calligraphy Metronome game canvas"></canvas>
+
+      <!-- In-game HUD (DOM overlay on top of the canvas) -->
+      <div id="hud">
+        <div class="hud-group">
+          <div class="stat">
+            <span class="lbl">LEVEL</span> <b id="hudLevel">1/5</b>
+            <span class="lbl sp">SCORE</span> <b id="hudScore">000000</b>
+          </div>
+        </div>
+        <div class="hud-group">
+          <div class="stat"><span class="lbl">TIME</span> <b id="hudTime">60</b></div>
+          <button class="ibtn" data-action="pause" title="Pause (Esc)">⏸</button>
+          <button class="ibtn" data-action="menu" title="Main menu">⌂</button>
+          <button class="ibtn" id="btnMute" data-action="mute" title="Sound (M)">♪</button>
+        </div>
+      </div>
+
+      <!-- CHAPTER SELECT -->
+      <section id="screen-start" class="screen active">
+        <div class="card wide">
+          <div class="title-row">
+            <div class="metro" aria-hidden="true"><div class="arm"></div></div>
+            <div><h1>Calligraphy Metronome</h1><p class="sub">A story of five scrolls, one rig and a very strict examiner.</p></div>
+          </div>
+          <h2>Choose a scroll</h2>
+          <div id="chapters" class="chaps"></div>
+          <button id="btnStart" class="btn big" data-action="start">Begin the Story</button>
+          <p class="best">Best run: <b id="bestStart">0</b> &nbsp;·&nbsp; press 1–5 to pick a scroll</p>
+        </div>
+      </section>
+
+      <!-- LEVEL BRIEFING -->
+      <section id="screen-brief" class="screen">
+        <div class="card brief">
+          <div class="stamp">BRIEFING</div>
+          <h1 id="brTitle">Chapter 1</h1>
+          <p class="sub" id="brKind"></p>
+          <div class="chips" id="brChips"></div>
+          <ul class="brules" id="brRules"></ul>
+          <p class="brtip" id="brTip"></p>
+          <button class="btn big" data-action="go">Start Level</button>
+          <p class="best">or press Enter</p>
+        </div>
+      </section>
+
+      <!-- PAUSE -->
+      <section id="screen-pause" class="screen">
+        <div class="card">
+          <h1>Paused</h1>
+          <div class="btnrow">
+            <button class="btn" data-action="resume">Resume</button>
+            <button class="btn alt" data-action="retry">Retry Level</button>
+            <button class="btn alt" data-action="menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETE -->
+      <section id="screen-complete" class="screen">
+        <div class="card">
+          <div class="stamp">COMPLETE</div>
+          <h1 id="lcTitle">Chapter 1 Complete!</h1>
+          <div class="stars" id="lcStars"></div>
+          <table class="stats">
+            <tr><td>Ink drops collected</td><td id="lcDrops">0</td></tr>
+            <tr><td>Blots hit</td><td id="lcHits">0</td></tr>
+            <tr><td>Time bonus</td><td id="lcTime">0</td></tr>
+            <tr><td>Clean-run bonus</td><td id="lcClean">0</td></tr>
+            <tr class="tot"><td>Score</td><td id="lcScore">0</td></tr>
+          </table>
+          <div class="btnrow">
+            <button class="btn" data-action="next">Next Chapter</button>
+            <button class="btn alt" data-action="retry">Replay</button>
+            <button class="btn alt" data-action="menu">Chapters</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER -->
+      <section id="screen-over" class="screen">
+        <div class="card">
+          <h1 class="bad">Ink Spilled!</h1>
+          <p id="overReason">The pressure gauge hit the redline.</p>
+          <p id="overLine" class="sub"></p>
+          <p>Score: <b id="overScore">0</b></p>
+          <div class="btnrow">
+            <button class="btn" data-action="retry">Retry Level</button>
+            <button class="btn alt" data-action="restart">Restart Game</button>
+            <button class="btn alt" data-action="menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY -->
+      <section id="screen-victory" class="screen">
+        <i class="petal" style="--x:8%;--d:5s;--dl:0s"></i><i class="petal" style="--x:18%;--d:6s;--dl:1s;--c:#b3402a"></i>
+        <i class="petal" style="--x:28%;--d:4.5s;--dl:2s"></i><i class="petal" style="--x:38%;--d:5.5s;--dl:.5s;--c:#b3402a"></i>
+        <i class="petal" style="--x:48%;--d:6.5s;--dl:1.5s"></i><i class="petal" style="--x:58%;--d:5s;--dl:2.5s;--c:#b3402a"></i>
+        <i class="petal" style="--x:68%;--d:4.8s;--dl:.8s"></i><i class="petal" style="--x:78%;--d:6s;--dl:1.8s;--c:#b3402a"></i>
+        <i class="petal" style="--x:88%;--d:5.2s;--dl:2.2s"></i><i class="petal" style="--x:95%;--d:6.2s;--dl:.3s;--c:#b3402a"></i>
+        <div class="card">
+          <div class="stamp">MASTER</div>
+          <h1>Scroll Complete!</h1>
+          <p>You mastered all five scrolls and kept every cadence in time.</p>
+          <p>Final score: <b id="vicScore">0</b> &nbsp;·&nbsp; Best: <b id="vicBest">0</b></p>
+          <div class="btnrow">
+            <button class="btn" data-action="restart">Play Again</button>
+            <button class="btn alt" data-action="menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div id="bar">
+      <button class="btn2" data-action="continue">Continue (Enter)</button>
+      <button class="btn2 alt" data-action="pause">Pause (Esc)</button>
+      <button class="btn2 alt" data-action="retry">Retry (R)</button>
+      <button class="btn2 alt" data-action="menu">Chapters (L)</button>
+      <button class="btn2 alt" data-action="skip">Skip story (S)</button>
+    </div>
+
+    <!-- Touch controls (only visible on touch devices) -->
+    <div id="touch">
+      <div class="tgroup">
+        <button class="tbtn" data-t="left" aria-label="Slower">◀</button>
+        <button class="tbtn" data-t="right" aria-label="Faster">▶</button>
+      </div>
+      <div class="tgroup">
+        <button class="tbtn" data-t="up" aria-label="Lane up">▲</button>
+        <button class="tbtn" data-t="down" aria-label="Lane down">▼</button>
+      </div>
+    </div>
+  </div>
+</main>
+<section class="help">
+  <div><h2>The story</h2><p>Fudeyama’s <b>Inkwell House</b> has three days to write the giant Lantern Scroll. Apprentice <b>Suzu</b>, old <b>Master Haku</b>, the strict Guild examiner <b>Ren</b> and <b>Tick</b>, the metronome spirit, must keep the rig in time.</p></div>
+  <div><h2>The one rule</h2><p>Every platform has a target tempo. Slide the pendulum weight until your handle sits in the <b>gold band</b>: the rig speeds up and the gauge cools. Miss it and pressure rises. Dodge blots, grab drops and seals, and never hit the redline.</p></div>
+  <div><h2>Controls</h2><ul><li><kbd>◀</kbd> <kbd>▶</kbd> slide weight, <kbd>Shift</kbd> fine, <kbd>▲</kbd> <kbd>▼</kbd> switch lane.</li><li><kbd>Enter</kbd> / click advances dialogue, <kbd>S</kbd> skips it.</li><li><kbd>Esc</kbd> pause, <kbd>R</kbd> retry, <kbd>L</kbd> chapters, <kbd>M</kbd> mute.</li></ul></div>
+  <div><h2>Five scrolls</h2><p>First Stroke, Two Hands Two Tempos, The Great Blot, Midnight Cadence and The Master’s Scroll. Earn up to three stars per chapter: clear it, hit few blots, finish with time to spare.</p></div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
