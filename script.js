@@ -278,6 +278,10 @@
   function setState(s) { G.state = s; document.body.dataset.state = s; syncBar(); }
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === id));
+    if (id && id !== 'screen-start') {
+      const btn = document.querySelector('#' + id + ' .btn');
+      if (btn) btn.focus({ preventScroll: true });
+    }
   }
   const keys = new Set(), touch = { left: false, right: false };
 
