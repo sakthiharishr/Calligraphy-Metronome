@@ -438,6 +438,12 @@
     }).join('');
     $('bestStart').textContent = G.best;
     $('btnStart').textContent = prog.stars.some(Boolean) ? 'Continue' : 'Begin the Story';
+    const rp = $('btnResetProg');
+    if (rp) {
+      rp.hidden = !(prog.stars.some(Boolean) || G.best > 0);
+      rp.textContent = 'Reset progress';
+      delete rp.dataset.confirm;
+    }
   }
   function syncBar() {
     const s = G.state, d = (a, v) => { const b = document.querySelector('#bar [data-action=' + a + ']'); if (b) b.disabled = v; };
@@ -662,6 +668,17 @@
       case 'menu': toMenu(); break;
       case 'next': if (G.state === 'levelcomplete') nextLevel(); break;
       case 'mute': toggleMute(); break;
+      case 'resetprog': {
+        if (!b.dataset.confirm) {
+          b.dataset.confirm = '1'; b.textContent = 'Click again to confirm';
+          setTimeout(() => { if (b.dataset.confirm) { delete b.dataset.confirm; b.textContent = 'Reset progress'; } }, 3000);
+          return;
+        }
+        prog = { stars: [], best: [] }; G.best = 0;
+        try { localStorage.removeItem('cm_prog'); localStorage.removeItem('cm_best'); } catch (err) { /* ignore */ }
+        renderChapters();
+        break;
+      }
     }
   });
 
