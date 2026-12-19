@@ -162,7 +162,7 @@
     score: 0, levelStartScore: 0,
     dist: 0, speed: 0, bpm: 70, pressure: 0,
     timeLeft: 0, clock: 0, lane: 0, laneF: 0,
-    cd: 0, goFlash: 0, stun: 0, inv: 0, shake: 0, shiftFlash: 0,
+    cd: 0, goFlash: 0, stun: 0, inv: 0, shake: 0, shiftFlash: 0, beatPulse: 0,
     segIdx: 0, phase: 0, lastSign: 1, anim: 0,
     drops: 0, hits: 0, lcTimer: 0,
     sync: 'off', perfect: false, err: 0, target: 0,
@@ -285,7 +285,7 @@
     G.dist = 0; G.speed = 0; G.bpm = 70; G.pressure = 0;
     G.timeLeft = G.cfg.time; G.clock = 0;
     G.lane = Math.floor((G.cfg.lanes - 1) / 2); G.laneF = G.lane;
-    G.cd = 3; G.goFlash = 0; G.stun = 0; G.inv = 0; G.shake = 0; G.shiftFlash = 0;
+    G.cd = 3; G.goFlash = 0; G.stun = 0; G.inv = 0; G.shake = 0; G.shiftFlash = 0; G.beatPulse = 0;
     G.segIdx = 0; G.phase = 0; G.lastSign = 1;
     G.drops = 0; G.hits = 0; G.syncTime = 0; G.bestSyncTime = 0; G.mult = 1; G.parts = []; G.texts = [];
     keys.clear(); touch.left = touch.right = false;
@@ -732,6 +732,7 @@
     G.anim += dt;
     updateFx(dt);
     if (G.shake > 0) G.shake -= dt;
+    if (G.beatPulse > 0) G.beatPulse = Math.max(0, G.beatPulse - dt * 5);
 
     if (G.state === 'story') { story.t += dt * 46; return; }
     if (G.state === 'levelcomplete') return;
@@ -742,7 +743,7 @@
     G.phase += dt * Math.PI * G.bpm / 60;
     const s = Math.sin(G.phase) >= 0 ? 1 : -1;
     if (s !== G.lastSign) {
-      G.lastSign = s; sfx('tick');
+      G.lastSign = s; G.beatPulse = 1; sfx('tick');
       if (G.cd <= 0 && G.perfect) spawn(RIG_X, laneY(G.laneF), 4, '#ffd36a', 90, 0.45, 20);
     }
 
@@ -908,8 +909,9 @@
       ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x1 - (10 + 30 * sp) * s, yy); ctx.stroke();
     }
     if (G.state === 'playing' && G.sync === 'in') {   // sync glow
-      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 80 * s); g.addColorStop(0, 'rgba(80,220,140,0.38)'); g.addColorStop(1, 'rgba(80,220,140,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 80 * s, 0, Math.PI * 2); ctx.fill();
+      const gr = (76 + G.beatPulse * 14) * s;
+      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, gr); g.addColorStop(0, 'rgba(80,220,140,' + (0.34 + G.beatPulse * 0.18).toFixed(2) + ')'); g.addColorStop(1, 'rgba(80,220,140,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, gr, 0, Math.PI * 2); ctx.fill();
     }
     if (G.inv > 0 && Math.floor(G.anim * 18) % 2 === 0) ctx.globalAlpha = 0.45;
     ctx.scale(s, s);
@@ -1020,8 +1022,8 @@
     }
     // Target band for the current lane
     const bw = cfg.tol / (BPM_MAX - BPM_MIN) * (RX1 - RX0), cx = bpmToX(seg.t[G.lane]);
-    ctx.globalAlpha = 0.45; ctx.fillStyle = LANE_COLORS[G.lane]; ctx.fillRect(cx - bw, 476, bw * 2, 24); ctx.globalAlpha = 1;
-    ctx.strokeStyle = LANE_COLORS[G.lane]; ctx.lineWidth = 2; ctx.strokeRect(cx - bw, 476, bw * 2, 24);
+    ctx.globalAlpha = 0.42 + G.beatPulse * 0.18; ctx.fillStyle = LANE_COLORS[G.lane]; ctx.fillRect(cx - bw, 476, bw * 2, 24); ctx.globalAlpha = 1;
+    ctx.strokeStyle = LANE_COLORS[G.lane]; ctx.lineWidth = 2 + G.beatPulse * 1.5; ctx.strokeRect(cx - bw, 476, bw * 2, 24);
     // Lane badges (every lane's target; current lane drawn last and larger)
     const order = []; for (let l = 0; l < n; l++) if (l !== G.lane) order.push(l); order.push(G.lane);
     for (const l of order) {
