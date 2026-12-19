@@ -721,8 +721,10 @@
     const s = Math.sin(G.phase) >= 0 ? 1 : -1;
     if (s !== G.lastSign) { G.lastSign = s; sfx('tick'); }
 
-    if (G.cd > 0) {                                // 3-2-1 countdown (tweak tempo freely)
-      G.cd -= dt; computeSync();
+    if (G.cd > 0) {                                // 3-2-1 countdown (tweak tempo and lane freely)
+      G.cd -= dt;
+      G.laneF += (G.lane - G.laneF) * Math.min(1, dt * 14);
+      computeSync();
       if (G.cd <= 0) { G.cd = 0; G.goFlash = 0.8; sfx('go'); }
       return;
     }
