@@ -168,7 +168,7 @@
     drops: 0, hits: 0, lcTimer: 0,
     sync: 'off', perfect: false, err: 0, target: 0,
     syncTime: 0, bestSyncTime: 0, mult: 1,
-    parts: [], texts: [],
+    parts: [], texts: [], trail: [],
     best: 0
   };
   try { G.best = parseInt(localStorage.getItem('cm_best') || '0', 10) || 0; } catch (e) { G.best = 0; }
@@ -292,7 +292,7 @@
     G.lane = Math.floor((G.cfg.lanes - 1) / 2); G.laneF = G.lane;
     G.cd = 3; G.goFlash = 0; G.stun = 0; G.inv = 0; G.shake = 0; G.shiftFlash = 0; G.beatPulse = 0;
     G.segIdx = 0; G.phase = 0; G.lastSign = 1;
-    G.drops = 0; G.hits = 0; G.syncTime = 0; G.bestSyncTime = 0; G.mult = 1; G.parts = []; G.texts = [];
+    G.drops = 0; G.hits = 0; G.syncTime = 0; G.bestSyncTime = 0; G.mult = 1; G.parts = []; G.texts = []; G.trail = [];
     keys.clear(); touch.left = touch.right = false;
     computeSync();
     setState('playing'); showScreen(null);
@@ -743,6 +743,10 @@
     G.speed += (tgt - G.speed) * Math.min(1, dt * 4);
     G.dist += G.speed * dt;
     G.laneF += (G.lane - G.laneF) * Math.min(1, dt * 14);
+    if (!G.trail.length || G.dist - G.trail[G.trail.length - 1].d >= 12) {
+      G.trail.push({ d: G.dist, l: G.laneF, s: G.perfect ? 2 : (G.sync === 'in' ? 1 : 0) });
+      if (G.trail.length > 28) G.trail.shift();
+    }
 
     // Blots (cycling ones hop lane on a timer)
     for (const b of lvl.blots) {
@@ -948,6 +952,22 @@
     }
   }
 
+  function drawInkTrail(th) {
+    if (G.trail.length < 2) return;
+    ctx.save(); ctx.lineCap = 'round';
+    for (let i = 1; i < G.trail.length; i++) {
+      const a = G.trail[i - 1], b = G.trail[i];
+      const x1 = RIG_X + (a.d - G.dist), x2 = RIG_X + (b.d - G.dist);
+      if (x2 < -10) continue;
+      const t = i / G.trail.length;
+      ctx.globalAlpha = t * 0.45;
+      ctx.lineWidth = 2 + t * 8;
+      ctx.strokeStyle = b.s === 2 ? '#ffd36a' : (b.s === 1 ? '#4fd68a' : th.text);
+      ctx.beginPath(); ctx.moveTo(x1, laneY(a.l) + 28); ctx.lineTo(x2, laneY(b.l) + 28); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawRig(th) {
     const cfg = G.cfg, y = TRACK_TOP + laneH() * (G.laneF + 0.5), s = Math.min(1, laneH() / 118);
     ctx.save(); ctx.translate(RIG_X, y);
@@ -1141,6 +1161,7 @@
     drawBackground(th, idx, menu ? G.anim * 60 : G.dist);
     if (!menu) {
       drawTrack(th);
+      drawInkTrail(th);
       for (const it of G.lvl.items) drawItem(it, th);
       for (const b of G.lvl.blots) drawBlot(b, th);
       drawRig(th);
