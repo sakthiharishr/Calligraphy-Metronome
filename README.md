@@ -18,8 +18,13 @@ Before each level a **briefing** card explains the challenge (lanes, tempo rules
 Stars per chapter: cleared, few blots hit, time left. Clearing a chapter unlocks the next; progress is saved in the browser.
 
 ## Controls
-`◀ ▶` slide weight · `Shift` fine · `▲ ▼` lane · `Enter`/click next line · `S` skip story · `Esc` pause · `R` retry · `L` chapters · `M` mute · `1`–`5` pick a scroll on the menu.
+`◀ ▶` / mouse wheel / drag rail: slide weight · `Shift` fine · `▲ ▼` / click lane: switch lane · `Enter`/Space/click/`▶` next line · `S` skip story · `Esc` pause · `R` retry · `L` chapters · `M` mute · `1`–`5` pick a scroll on the menu.
 
-## Files
-`index.html` (page + screens), `style.css`, `script.js` (game + story engine; dialogue lives in `STORY`, `ENDING` and `LOSE`).
+## Features
+- **Perfect Sync & Rhythm Streak**: Holding the weight near the center of the gold band triggers Perfect Sync for extra cooling and builds a rhythm streak multiplier (up to 2.5× score).
+- **Live HUD & Feedback**: Scroll progress bar with tempo-gate markers, dynamic calligraphic ink trail, directional lane-jump warnings on cycling blots, and redline pressure vignette.
+- **Accessibility**: Reduced-motion support (`prefers-reduced-motion`), keyboard focus management, ARIA dialog roles, and two-step progress reset.
+
+## Files & Testing
+`index.html` (page + screens), `style.css`, `script.js` (game + story engine; dialogue lives in `STORY`, `ENDING` and `LOSE`), `test.js` (Node.js smoke & gameplay flow test: `node test.js`).
 Fonts: Yuji Boku and Zen Maru Gothic (Google Fonts, SIL OFL); they fall back to system fonts offline.
