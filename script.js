@@ -300,7 +300,13 @@
     if (G.state === 'playing') { setState('paused'); keys.clear(); touch.left = touch.right = false; showScreen('screen-pause'); }
     else if (G.state === 'paused') { setState('playing'); showScreen(null); }
   }
-  function toggleMute() { muted = !muted; $('btnMute').textContent = muted ? '✕' : '♪'; }
+  function toggleMute() {
+    muted = !muted;
+    const btn = $('btnMute');
+    btn.textContent = muted ? '✕' : '♪';
+    btn.setAttribute('aria-pressed', String(muted));
+    btn.title = muted ? 'Unmute (M)' : 'Sound (M)';
+  }
 
   function saveBest() {
     if (G.score > G.best) { G.best = Math.floor(G.score); try { localStorage.setItem('cm_best', String(G.best)); } catch (e) { /* ignore */ } }
@@ -380,6 +386,7 @@
   }
   function storyNext() {
     if (!story) return;
+    audio();
     const ln = story.lines[story.i];
     if (ln && ln[0] !== 'C' && story.t < ln[1].length) { story.t = ln[1].length; return; }
     story.i++; tone(1300, 0.04, 'square', 0.03);
