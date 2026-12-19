@@ -166,6 +166,7 @@
     segIdx: 0, phase: 0, lastSign: 1, anim: 0,
     drops: 0, hits: 0, lcTimer: 0,
     sync: 'off', err: 0, target: 0,
+    syncTime: 0, bestSyncTime: 0, mult: 1,
     parts: [], texts: [],
     best: 0
   };
@@ -286,7 +287,7 @@
     G.lane = Math.floor((G.cfg.lanes - 1) / 2); G.laneF = G.lane;
     G.cd = 3; G.goFlash = 0; G.stun = 0; G.inv = 0; G.shake = 0; G.shiftFlash = 0;
     G.segIdx = 0; G.phase = 0; G.lastSign = 1;
-    G.drops = 0; G.hits = 0; G.parts = []; G.texts = [];
+    G.drops = 0; G.hits = 0; G.syncTime = 0; G.bestSyncTime = 0; G.mult = 1; G.parts = []; G.texts = [];
     keys.clear(); touch.left = touch.right = false;
     computeSync();
     setState('playing'); showScreen(null);
@@ -661,7 +662,7 @@
   }
 
   function hitBlot(b) {
-    b.hit = true; G.hits++;
+    b.hit = true; G.hits++; G.syncTime = 0; G.mult = 1;
     const pen = G.cfg.blotPen || 22;
     G.pressure = clamp(G.pressure + pen, 0, 100);
     G.stun = 0.8; G.inv = 1.4; G.shake = 0.4;
@@ -682,8 +683,16 @@
     while (G.segIdx + 1 < segs.length && G.dist >= segs[G.segIdx + 1].x) { G.segIdx++; G.shiftFlash = 1; sfx('shift'); }
 
     const sync = computeSync();
-    if (G.sync === 'in') { G.pressure -= (cfg.cool || 10) * dt; G.score += 40 * (G.level + 1) * dt; }
-    else if (G.sync === 'off') { G.pressure += cfg.rate * (0.4 + 0.6 * clamp((G.err - cfg.tol * 2) / 60, 0, 1)) * dt; }
+    if (G.sync === 'in') {
+      G.syncTime += dt;
+      if (G.syncTime > G.bestSyncTime) G.bestSyncTime = G.syncTime;
+      G.mult = 1 + Math.min(3, Math.floor(G.syncTime / 4)) * 0.5;
+      G.pressure -= (cfg.cool || 10) * dt;
+      G.score += 40 * (G.level + 1) * G.mult * dt;
+    } else if (G.sync === 'off') {
+      G.syncTime = 0; G.mult = 1;
+      G.pressure += cfg.rate * (0.4 + 0.6 * clamp((G.err - cfg.tol * 2) / 60, 0, 1)) * dt;
+    }
     G.pressure = clamp(G.pressure, 0, 100);
 
     let tgt = cfg.speed * (0.4 + 0.6 * sync);
@@ -956,6 +965,23 @@
     ctx.restore();
   }
 
+  function drawStreakBadge() {
+    const x0 = 606, y0 = 76, w = 330;
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,12,8,0.78)'; rr(x0 - 8, y0 - 18, w + 16, 38, 10); ctx.fill();
+    ctx.strokeStyle = G.mult > 1 ? 'rgba(79,214,138,0.75)' : 'rgba(224,165,38,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#d9c392'; ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('RHYTHM STREAK', x0, y0 - 5);
+    ctx.fillStyle = G.sync === 'in' ? '#4fd68a' : '#f6e7c3';
+    ctx.font = 'bold 13px system-ui, sans-serif';
+    ctx.fillText(G.syncTime.toFixed(1) + 's', x0, y0 + 12);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = G.mult > 1 ? '#f0c04a' : '#d9c392';
+    ctx.font = 'bold 14px system-ui, sans-serif';
+    ctx.fillText(G.mult.toFixed(1) + 'x SCORE', x0 + w, y0 + 10);
+    ctx.restore();
+  }
+
   function drawDial() {
     const cx = 480, cy = 100, r = 66, p = G.pressure / 100, danger = p > 0.85;
     ctx.save(); ctx.translate(cx + (danger ? Math.sin(G.anim * 60) * 1.5 : 0), cy);
@@ -1065,7 +1091,7 @@
       drawFx();
     }
     ctx.restore();
-    if (!menu) { drawProgressBar(th); drawDial(); drawRail(); drawOverlays(th); }
+    if (!menu) { drawProgressBar(th); drawStreakBadge(); drawDial(); drawRail(); drawOverlays(th); }
   }
 
   /* ---------- Main loop (exactly one rAF chain for the page's lifetime) ---------- */
